@@ -61,10 +61,11 @@
   }
   html { scroll-behavior: smooth; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg-panel); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg-panel); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 
   /* ===== SCROLL FX (adapted from msft/rtx-spark — terminal style preserved) ===== */
   /* Lenis smooth scroll */
+  html, body { overflow-x: clip; }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -306,6 +307,113 @@
     background: linear-gradient(90deg, transparent, rgba(110,255,138,0.05), transparent);
     animation: shimmer 3s ease-in-out infinite;
   }
+  /* ===== MODERN MOTION LAYER — ambient hero grid, scanline, shimmer, marquees ==== */
+
+  /* Hero ambient: drifting phosphor grid + floating radial glow */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(rgba(110,255,138,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(110,255,138,0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 22%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 22%, #000 25%, transparent 78%);
+    animation: grid-drift 26s linear infinite;
+  }
+  .hero::after {
+    content: ''; position: absolute; top: -200px; right: -160px; width: 560px; height: 560px;
+    z-index: -1; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(circle, rgba(110,255,138,0.13) 0%, rgba(110,255,138,0.04) 45%, transparent 70%);
+    filter: blur(10px); animation: glow-drift 10s ease-in-out infinite alternate;
+  }
+  @keyframes grid-drift { to { background-position: 44px 44px; } }
+  @keyframes glow-drift { from { transform: translate(0,0) scale(1); opacity: .75; } to { transform: translate(-46px, 54px) scale(1.18); opacity: 1; } }
+
+  /* Pulsing live dot on the hero topline */
+  .hero-topline::before {
+    content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--phos); margin-right: 9px; vertical-align: 1px;
+    box-shadow: 0 0 8px rgba(110,255,138,0.9); animation: live-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes live-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.5); opacity: .4; } }
+
+  /* Shimmering gradient on the hero title em */
+  .hero-title em {
+    background: linear-gradient(90deg, var(--phos) 0%, #d9ffe0 42%, #6eff8a 58%, var(--phos) 100%);
+    background-size: 220% auto; -webkit-background-clip: text; background-clip: text;
+    color: transparent; animation: text-shimmer 4.5s linear infinite;
+  }
+  @keyframes text-shimmer { to { background-position: -220% center; } }
+
+  /* Scanline sweeping through every terminal body */
+  .terminal { position: relative; overflow: hidden; }
+  .terminal-body { position: relative; }
+  .terminal-body::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 52px; top: -60px; z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(110,255,138,0.045) 40%, rgba(110,255,138,0.1) 50%, rgba(110,255,138,0.045) 60%, transparent);
+    animation: scanline 7s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  @keyframes scanline { 0% { top: -60px; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { top: 110%; opacity: 0; } }
+
+  /* Animated rotating border on the featured pricing card */
+  @keyframes border-spin-mod { to { --border-angle: 360deg; } }
+  .stack-card.featured::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+    padding: 1.5px; background: conic-gradient(from var(--border-angle), transparent 0%, var(--phos) 12%, transparent 30%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: border-spin-mod 4s linear infinite;
+  }
+  .stack-card.featured { --border-angle: 0deg; }
+
+  /* Client strip — marquee */
+  .client-strip { text-align: center; margin-top: 26px; font-size: 11px; letter-spacing: 1.5px; color: var(--ink-faint); text-transform: uppercase; }
+  .strip-marquee { overflow: hidden; max-width: 680px; margin: 14px auto 0; -webkit-mask-image: linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent); mask-image: linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent); }
+  .strip-track { display: flex; align-items: center; gap: 28px; width: max-content; padding: 0 6px; animation: strip-marquee 24s linear infinite; }
+  @keyframes strip-marquee { to { transform: translateX(-50%); } }
+  .strip-item { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; font-weight: 500; }
+  .strip-dot { color: var(--phos); opacity: .55; font-size: 10px; }
+
+  /* Smooth FAQ accordion */
+  .faq-item { transition: border-color var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out); }
+  .faq-item.open { border-color: var(--phos-dim); box-shadow: 0 0 20px rgba(110,255,138,0.08); }
+  .faq-q { transition: background var(--dur-med) var(--ease-out); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .42s var(--ease-snap), padding .42s var(--ease-snap); }
+  .faq-item.open .faq-a { max-height: 460px; }
+  .faq-arrow { transition: transform .35s var(--ease-spring); display: inline-block; }
+
+  /* Subtle hover lift on the works-with panel */
+  .ww-panel { transition: border-color var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-spring); }
+  .ww-panel:hover { border-color: var(--phos-dim); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 26px rgba(110,255,138,0.1); transform: translateY(-3px); }
+
+  /* Back-to-top FAB */
+  #backToTop {
+    position: fixed; right: 22px; bottom: 22px; z-index: 250; width: 46px; height: 46px; border-radius: 50%;
+    background: #101812; border: 1px solid var(--line-bright); color: var(--phos); font-size: 19px; cursor: pointer;
+    opacity: 0; transform: translateY(16px) scale(.8); pointer-events: none;
+    transition: opacity .35s var(--ease-out), transform .35s var(--ease-spring), box-shadow .35s var(--ease-out);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45); line-height: 1; font-family: 'JetBrains Mono', monospace;
+  }
+  #backToTop.show { opacity: 1; transform: none; pointer-events: auto; }
+  #backToTop:hover { border-color: var(--phos); box-shadow: 0 0 18px rgba(110,255,138,0.4); }
+  #backToTop:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+
+  /* Magnetic/hover transitions on primary CTAs (JS drives the transform) */
+  .btn-primary, .nav-cta { transition: transform .18s var(--ease-out), background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+  .btn-primary::before { pointer-events: none; }
+
+  /* Scroll-progress shimmer */
+  .scroll-progress__bar { position: relative; overflow: hidden; }
+  .scroll-progress__bar::after {
+    content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
+    transform: translateX(-100%); animation: bar-sheen 2.2s linear infinite;
+  }
+  @keyframes bar-sheen { to { transform: translateX(100%); } }
+
+  /* Featured-card hover sheen */
+  .stack-card.featured:hover { box-shadow: 0 18px 50px rgba(0,0,0,0.45), 0 0 32px rgba(110,255,138,0.12); transform: translateY(-4px); }
+  .stack-card.featured { transition: transform .25s var(--ease-spring), box-shadow .25s var(--ease-out); }
+
+  /* Grid/timeline stagger already handled; add compare-table zoom reveal */
   /* Reduced motion — everything static, no animation */
   @media (prefers-reduced-motion: reduce) {
     .scroll-progress { display: none; }
@@ -328,11 +436,23 @@
     }
     html { scroll-behavior: auto !important; }
   }
+  /* Full static override for anything in the motion layer that isn't listed above */
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before, .hero::after, .hero-topline::before, .hero-title em,
+    .terminal-body::after, .stack-card.featured::after, .strip-track,
+    .scroll-progress__bar::after, .bar-sheen { animation: none !important; }
+    .hero-title em { color: var(--phos) !important; background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; }
+    .faq-a { transition: none !important; }
+    #backToTop { transition: none !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    .ww-panel { transition: none !important; }
+    .ww-panel:hover, .stack-card.featured:hover { transform: none !important; }
+  }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
   .wrap-narrow { max-width: 800px; margin: 0 auto; padding: 0 32px; }
 
   /* ===== NAV ===== */
-  nav { position: sticky; top: 0; z-index: 100; background: var(--bg-panel); border-bottom: 1px solid var(--line); }
+  nav { position: sticky; top: 0; z-index: 100; background: var(--bg-panel); border-bottom: 1px solid var(--line); transition: box-shadow .3s var(--ease-out), background .3s var(--ease-out); }
+  nav.scrolled { background: rgba(13,18,15,0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
   .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 56px; }
   .logo { color: var(--phos); font-weight: 700; font-size: 15px; text-decoration: none; }
   .logo-text { color: var(--ink); }
@@ -649,8 +769,6 @@
   .compare-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--line); }
   .compare-table tr:last-child td { border-bottom: none; }
   .compare-table .num { color: var(--phos); font-weight: 700; font-size: 22px; }
-  .client-strip { text-align: center; margin-top: 26px; font-size: 11px; letter-spacing: 1.5px; color: var(--ink-faint); text-transform: uppercase; }
-  .client-strip span { display: inline-block; margin: 0 10px; padding-top: 6px; border-top: 1px solid var(--line-bright); color: var(--ink-dim); font-weight: 500; }
   .next-steps { max-width: 600px; margin: 26px auto 0; border: 1px dashed var(--line-bright); padding: 18px 20px; }
   .next-steps-title { font-size: 11px; letter-spacing: 2px; color: var(--phos); margin-bottom: 12px; }
   .next-steps-grid { display: grid; grid-template-columns: 1fr; gap: 10px; font-size: 13px; color: var(--ink-dim); line-height: 1.6; }
@@ -846,6 +964,247 @@
     width: 56px; height: 56px; border-color: var(--phos); color: var(--phos); font-size: 24px; position: relative;
   }
   .fab.primary:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(110,255,138,0.15); }
+
+  /* ============================================================
+     MODERN SECTION MOTION — niches / cases / testimonials / blog
+     Modern techniques (2026): scroll-driven reveals (animation-timeline: view()),
+     per-item staggered animation-range, rotating conic-gradient borders,
+     sheen sweep, 3D tilt hover, shimmer-gradient values, staggered entrance.
+     ============================================================ */
+
+  @keyframes border-rotate { to { --border-angle: 360deg; } }
+  @keyframes sheen-sweep { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(250%) skewX(-18deg); } }
+  @keyframes icon-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes chevron-dip { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+  /* --- Niches: perspective tilt + radial glow + icon bob --- */
+  .niche-grid { perspective: 1000px; }
+  .niche-item {
+    position: relative; overflow: hidden;
+    transition: transform .35s var(--ease-spring), box-shadow .35s var(--ease-out), border-color .35s var(--ease-out);
+  }
+  .niche-item::before {
+    content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(360px circle at 50% -12%, rgba(110,255,138,.16), transparent 66%);
+    transition: opacity .35s var(--ease-out);
+  }
+  .niche-item:hover {
+    transform: perspective(1000px) rotateX(6deg) translateY(-6px) scale(1.025);
+    box-shadow: 0 16px 34px rgba(0,0,0,.38), 0 0 26px rgba(110,255,138,.10);
+    border-color: var(--phos-dim);
+  }
+  .niche-item:hover::before { opacity: 1; }
+  .niche-item:hover .icon img {
+    animation: icon-bob 1.6s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(110,255,138,.38);
+  }
+
+  /* --- Cases & Blog cards: rotating conic border + shine + image zoom --- */
+  .case-card {
+    position: relative; z-index: 0; overflow: hidden;
+    transition: transform .35s var(--ease-spring), box-shadow .35s var(--ease-out), border-color .15s var(--ease-out);
+  }
+  .case-card::after {
+    content: ''; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit;
+    background: conic-gradient(from var(--border-angle), transparent 0%, var(--phos) 11%, transparent 26%, transparent 58%, #d9ffe0 74%, transparent 88%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0; pointer-events: none; z-index: 2;
+    transition: opacity .3s var(--ease-out);
+  }
+  .case-card::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 32%;
+    transform: translateX(-130%) skewX(-18deg);
+    background: linear-gradient(100deg, transparent, rgba(217,255,224,.13), transparent);
+    pointer-events: none; opacity: 0; z-index: 3;
+  }
+  .case-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: transparent;
+    box-shadow: 0 12px 30px rgba(0,0,0,.38), 0 0 22px rgba(110,255,138,.12);
+  }
+  .case-card:hover::after { opacity: 1; animation: border-rotate 2.6s linear infinite; }
+  .case-card:hover::before { opacity: 1; animation: sheen-sweep .9s var(--ease-out); }
+  .case-card .case-img img { transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+  .case-card:hover .case-img img { transform: scale(1.18) rotate(-2deg); box-shadow: 0 0 22px rgba(110,255,138,.32); }
+  .case-card .chevron { transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  .case-card:hover .chevron { color: var(--phos); animation: chevron-dip .9s ease-in-out infinite; }
+
+  /* Blog spotlight: slightly richer card accents */
+  #blog .case-card { background: linear-gradient(160deg, var(--bg-2) 0%, #0d140f 100%); }
+  #blog .case-card .case-tag { text-shadow: 0 0 14px rgba(110,255,138,.45); }
+
+  /* --- Testimonials metric boxes: shimmer-gradient value + pulse --- */
+  .metric-box { position: relative; overflow: hidden; }
+  .metric-box .val {
+    background: linear-gradient(110deg, var(--phos) 0%, #d9ffe0 40%, var(--phos) 80%);
+    background-size: 220% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: text-shimmer 3.2s linear infinite;
+  }
+  .metric-box::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(240px circle at 50% 0%, rgba(110,255,138,.16), transparent 70%);
+    transition: opacity .35s var(--ease-out);
+  }
+  .metric-box:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 12px 28px rgba(0,0,0,.35), 0 0 24px rgba(110,255,138,.14); }
+  .metric-box:hover::after { opacity: 1; }
+  .metric-box:hover .val { animation-duration: 1.4s; }
+
+  /* Feature cards (testimonials): 3D tilt + radial glow */
+  .feature { position: relative; overflow: hidden; }
+  .feature::before {
+    content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(300px circle at 0% 0%, rgba(110,255,138,.12), transparent 62%);
+    transition: opacity .35s var(--ease-out);
+  }
+  .feature:hover {
+    transform: perspective(1000px) rotateX(6deg) translateY(-5px) scale(1.02);
+    box-shadow: 0 12px 28px rgba(0,0,0,.34), 0 0 24px rgba(110,255,138,.10);
+  }
+  .feature:hover::before { opacity: 1; }
+
+  /* --- Scroll-driven reveals: richer keyframe + staggered per-item range --- */
+  @supports (animation-timeline: view()) {
+    @keyframes card-enter-view { from { opacity: 0; transform: translateY(28px) scale(.94) rotateX(14deg); } to { opacity: 1; transform: none; } }
+    .niche-grid .niche-item, .case-grid .case-card, #blog .case-card {
+      animation: card-enter-view linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 48%;
+    }
+    .niche-grid .niche-item:nth-child(2) { animation-range: entry 6% entry 54%; }
+    .niche-grid .niche-item:nth-child(3) { animation-range: entry 12% entry 60%; }
+    .niche-grid .niche-item:nth-child(4) { animation-range: entry 18% entry 66%; }
+    .niche-grid .niche-item:nth-child(5) { animation-range: entry 24% entry 72%; }
+    .niche-grid .niche-item:nth-child(6) { animation-range: entry 30% entry 78%; }
+    #blog .case-card:nth-child(2) { animation-range: entry 7% entry 55%; }
+    #blog .case-card:nth-child(3) { animation-range: entry 13% entry 62%; }
+    #blog .case-card:nth-child(4) { animation-range: entry 19% entry 69%; }
+    #blog .case-card:nth-child(5) { animation-range: entry 25% entry 76%; }
+    #blog .case-card:nth-child(6) { animation-range: entry 31% entry 83%; }
+    .metric-box:nth-child(2) { animation-range: entry 6% entry 70%; }
+    .metric-box:nth-child(3) { animation-range: entry 12% entry 76%; }
+    .metric-box:nth-child(4) { animation-range: entry 18% entry 82%; }
+  }
+
+  /* Reduced-motion kill-switches for the new motion */
+  @media (prefers-reduced-motion: reduce) {
+    .niche-item:hover, .feature:hover, .case-card:hover, .metric-box:hover { transform: none !important; box-shadow: none !important; }
+    .niche-item:hover::before, .feature:hover::before, .metric-box:hover::after { opacity: 0 !important; }
+    .niche-item:hover .icon img, .case-card:hover .chevron, .case-card:hover::before, .case-card:hover::after { animation: none !important; }
+    .case-card:hover .case-img img { transform: none !important; box-shadow: none !important; }
+    .case-card:hover::after, .case-card:hover::before { opacity: 0 !important; }
+    .metric-box .val { animation: none !important; background: none !important; color: var(--phos) !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; }
+    .metric-box:hover .val { animation: none !important; }
+  }
+
+
+  /* ============ REST SECTIONS — MODERN MOTION ============ */
+
+  /* Trust bar */
+  .trust-bar.reveal-host:not(.in) > .wrap { opacity: 0; transform: translateY(10px); }
+  .trust-bar .wrap { transition: opacity .5s var(--ease-snap), transform .55s var(--ease-spring); }
+  .t-label {
+    background: linear-gradient(90deg, var(--ink-faint) 35%, #eaffea 50%, var(--ink-faint) 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: text-shimmer 3.4s linear infinite;
+  }
+  .t-item { transition: transform .35s var(--ease-spring), color .3s ease; display: inline-block; }
+  .t-item:hover { transform: translateY(-3px) scale(1.03); color: var(--ink); }
+
+  /* Works-with panel */
+  .ww-panel { position: relative; overflow: hidden; }
+  .ww-panel.reveal-host:not(.in) .ww-badge { opacity: 0; transform: translateY(8px) scale(.9); }
+  .ww-badge { transition: opacity .35s ease, transform .5s var(--ease-spring); }
+  .ww-badge:nth-of-type(1) { transition-delay: .06s; }
+  .ww-badge:nth-of-type(2) { transition-delay: .11s; }
+  .ww-badge:nth-of-type(3) { transition-delay: .16s; }
+  .ww-badge:nth-of-type(4) { transition-delay: .21s; }
+  .ww-badge:nth-of-type(5) { transition-delay: .26s; }
+  .ww-badge:nth-of-type(6) { transition-delay: .31s; }
+  .ww-badge:nth-of-type(7) { transition-delay: .36s; }
+  .ww-panel::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none; z-index: 1;
+    background: linear-gradient(105deg, transparent 0%, rgba(110,255,138,.07) 45%, rgba(110,255,138,.12) 50%, rgba(110,255,138,.07) 55%, transparent 100%);
+    transform: translateX(-100%) skewX(-20deg);
+    animation: ww-sheen 5.5s ease-in-out infinite;
+  }
+  @keyframes ww-sheen {
+    0%, 55% { transform: translateX(-110%) skewX(-20deg); }
+    85%, 100% { transform: translateX(340%) skewX(-20deg); }
+  }
+  .ww-split .ww-col { transition: transform .35s var(--ease-spring), box-shadow .35s var(--ease-out), border-color .3s ease; }
+  .ww-split .ww-col:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0,0,0,.35); border-color: var(--phos-dim); }
+  .ww-kicker { text-shadow: 0 0 14px rgba(110,255,138,.4); }
+  .ww-actions a.btn-primary { transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease-out); }
+  .ww-actions a.btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 10px 28px rgba(110,255,138,.3); }
+
+  /* Org tree */
+  .org-tree.reveal-host:not(.in) { opacity: 0; transform: translateY(18px); }
+  .org-tree.reveal-host { transition: opacity .5s ease, transform .6s var(--ease-spring); }
+  .org-tree .node { transition: transform .3s var(--ease-spring), color .3s ease; }
+  .org-tree .node:hover { transform: translateX(8px); }
+  .org-tree .branch { position: relative; }
+  .org-tree .branch::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(var(--phos), var(--line-bright));
+    transform-origin: top; transform: scaleY(0); transition: transform .8s var(--ease-spring);
+  }
+  .org-tree.in .branch::before, .org-tree:not(.reveal-host) .branch::before { transform: scaleY(1); }
+
+  /* Compare table */
+  .compare-table.reveal-host:not(.in) { opacity: 0; transform: translateY(20px) scale(.98); }
+  .compare-table.reveal-host { transition: opacity .5s ease, transform .6s var(--ease-spring); }
+  .compare-table tr { transition: background .25s ease; }
+  .compare-table tr:hover td { background: rgba(110,255,138,.055); }
+  .compare-table .num { text-shadow: 0 0 14px rgba(110,255,138,.25); }
+
+  /* Final CTA */
+  .final-cta { position: relative; overflow: hidden; }
+  .final-cta.reveal-host:not(.in) { opacity: 0; transform: translateY(18px) scale(.97); }
+  .final-cta.reveal-host { transition: opacity .55s ease, transform .65s var(--ease-spring); }
+  .final-cta::before {
+    content: ''; position: absolute; width: 75%; height: 75%; top: 12%; left: 12.5%; pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(110,255,138,.14), rgba(110,255,138,.03) 55%, transparent 75%);
+    animation: glow-pulse 4.5s ease-in-out infinite;
+  }
+  .final-cta h2 {
+    background: linear-gradient(90deg, var(--ink) 30%, #eaffea 50%, var(--ink) 70%);
+    background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: text-shimmer 4s linear infinite;
+  }
+  .final-cta > .wrap { position: relative; z-index: 1; }
+
+  /* Footer */
+  .footer-social a { display: inline-flex; transition: transform .35s var(--ease-spring), filter .3s ease; }
+  .footer-social a:hover { transform: translateY(-4px) scale(1.14); filter: drop-shadow(0 0 8px rgba(110,255,138,.5)); }
+  .footer-links a { position: relative; }
+  .footer-links a::after {
+    content: ''; position: absolute; left: 0; bottom: -3px; height: 1px; width: 100%; background: var(--phos);
+    transform: scaleX(0); transform-origin: center; transition: transform .3s var(--ease-spring);
+  }
+  .footer-links a:hover { color: var(--phos) !important; }
+  .footer-links a:hover::after { transform: scaleX(1); }
+
+  /* Next steps */
+  .next-steps-grid > div { transition: transform .35s var(--ease-spring); }
+  .next-steps-grid > div:hover { transform: translateX(10px); }
+  .ns-num { text-shadow: 0 0 12px rgba(110,255,138,.4); }
+
+  /* FAQ */
+  .faq-item { transition: border-color .3s ease, box-shadow .3s ease, transform .3s var(--ease-out); }
+  .faq-item:hover { border-color: var(--phos-dim); }
+  .faq-item.open { box-shadow: 0 0 22px rgba(110,255,138,.12), inset 0 1px 0 rgba(110,255,138,.15); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t-label, .final-cta h2, .ww-panel::after, .final-cta::before { animation: none !important; }
+    .ww-panel.reveal-host:not(.in) .ww-badge, .trust-bar.reveal-host:not(.in) > .wrap, .org-tree.reveal-host:not(.in), .compare-table.reveal-host:not(.in), .final-cta.reveal-host:not(.in) { opacity: 1 !important; transform: none !important; }
+    .t-item:hover, .ww-split .ww-col:hover, .org-tree .node:hover, .next-steps-grid > div:hover, .footer-social a:hover { transform: none !important; }
+    .org-tree .branch::before { transition: none !important; transform: scaleY(1) !important; }
+  }
+
 </style>
 
 <!-- JSON-LD Structured Data -->
@@ -1009,17 +1368,17 @@
 </section>
 
 <!-- ===== TRUST BAR ===== -->
-<section style="padding:0 0 60px;">
+<section class="trust-bar" style="padding:0 0 60px;">
   <div class="wrap" style="text-align:center;">
-    <p style="color:var(--ink-faint);font-size:11px;margin-bottom:16px;letter-spacing:2px;text-transform:uppercase;">AI Patient Acquisition for Serious Med Spa Acquirers</p>
+    <p class="t-label" style="font-size:11px;margin-bottom:16px;letter-spacing:2px;text-transform:uppercase;">AI Patient Acquisition for Serious Med Spa Acquirers</p>
     <div style="display:flex;justify-content:center;align-items:center;gap:40px;flex-wrap:wrap;color:var(--ink-faint);font-size:13px;">
-      <span>15+ <strong style="color:var(--phos);">qualified leads</strong> in 30 days</span>
+      <span class="t-item">15+ <strong style="color:var(--phos);">qualified leads</strong> in 30 days</span>
       <span style="color:var(--line-bright);">|</span>
-      <span><strong style="color:var(--phos);">7-day</strong> deployment</span>
+      <span class="t-item"><strong style="color:var(--phos);">7-day</strong> deployment</span>
       <span style="color:var(--line-bright);">|</span>
-      <span><strong style="color:var(--phos);">$2,500</strong>/month — performance guaranteed</span>
+      <span class="t-item"><strong style="color:var(--phos);">$2,500</strong>/month — performance guaranteed</span>
       <span style="color:var(--line-bright);">|</span>
-      <span>Serving <strong style="color:var(--phos);">med spa acquirers</strong> nationwide</span>
+      <span class="t-item">Serving <strong style="color:var(--phos);">med spa acquirers</strong> nationwide</span>
     </div>
   </div>
 </section>
@@ -1144,7 +1503,13 @@
       <tr><td class="txt">Booking rate</td><td class="toks">15–25%</td><td class="num">40–60%</td></tr>
       <tr><td class="txt">Patient LTV</td><td class="toks">$2K–$8K</td><td class="num">$5K–$15K</td></tr>
     </table>
-    <p class="client-strip">SYSTEMS LIVE AT&nbsp;&nbsp;·&nbsp;&nbsp;<span>TechStyle Inc.</span><span>Glow Aesthetics Miami</span><span>Smile Architects</span></p>
+    <p class="client-strip">SYSTEMS LIVE AT</p>
+    <div class="strip-marquee" aria-label="Clients">
+      <div class="strip-track">
+        <span class="strip-item">TechStyle Inc.</span><span class="strip-dot">·</span><span class="strip-item">Glow Aesthetics Miami</span><span class="strip-dot">·</span><span class="strip-item">Smile Architects</span><span class="strip-dot">·</span>
+        <span class="strip-item" aria-hidden="true">TechStyle Inc.</span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-item" aria-hidden="true">Glow Aesthetics Miami</span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-item" aria-hidden="true">Smile Architects</span><span class="strip-dot" aria-hidden="true">·</span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1711,7 +2076,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           <span style="color:var(--ink);">How much does it cost to buy a med spa?</span>
           <span class="faq-arrow" style="color:var(--phos);font-size:18px;transition:transform .2s;">+</span>
         </div>
-        <div class="faq-a" style="display:none;padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
+        <div class="faq-a" style="padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
           Med spas typically sell for <strong style="color:var(--ink);">2.5–4.5× SDE</strong> (Seller's Discretionary Earnings). A $1.5M-revenue practice at 30% margins ($450K SDE) trades between $1.1M–$2.0M. Practices with AI acquisition systems command <strong style="color:var(--phos);">0.5–1.0× higher multiples</strong>. SBA 7(a) financing covers 80–90% with 10–20% down. Seller notes and earnouts reduce upfront capital further.
         </div>
       </div>
@@ -1720,7 +2085,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           <span style="color:var(--ink);">How do I find med spas for sale?</span>
           <span class="faq-arrow" style="color:var(--phos);font-size:18px;transition:transform .2s;">+</span>
         </div>
-        <div class="faq-a" style="display:none;padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
+        <div class="faq-a" style="padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
           The best deals come through <strong style="color:var(--ink);">relationships, not public listings</strong>: healthcare M&A brokers, vendor reps (Allergan, Galderma), direct outreach to practice owners, aesthetic conferences. Most profitable acquisitions are off-market. <a href="/blog/how-to-acquire-a-med-spa.html" style="color:var(--phos);">Full sourcing guide →</a>
         </div>
       </div>
@@ -1729,7 +2094,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           <span style="color:var(--ink);">What is AI patient acquisition?</span>
           <span class="faq-arrow" style="color:var(--phos);font-size:18px;transition:transform .2s;">+</span>
         </div>
-        <div class="faq-a" style="display:none;padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
+        <div class="faq-a" style="padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
           A <strong style="color:var(--ink);">4-layer system</strong>: AI chatbot qualifies leads 24/7, automated SMS/email nurtures and books consultations, predictive ads optimize spend, and retention models flag at-risk patients. Cost: <strong style="color:var(--phos);">$40–$120/lead</strong> vs. $185–$320 industry average. 287% conversion improvement documented.
         </div>
       </div>
@@ -1738,7 +2103,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           <span style="color:var(--ink);">How long does deployment take?</span>
           <span class="faq-arrow" style="color:var(--phos);font-size:18px;transition:transform .2s;">+</span>
         </div>
-        <div class="faq-a" style="display:none;padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
+        <div class="faq-a" style="padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
           <strong style="color:var(--phos);">7 days</strong> from kickoff to live. Day 1: audit/strategy. Days 2–5: build landing page, configure AI chatbot, wire SMS/email, set up CRM. Days 6–7: test, launch, verify tracking. Month 1: 10–15 qualified leads. Month 3: steady-state at 20–50 leads/month.
         </div>
       </div>
@@ -1747,7 +2112,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           <span style="color:var(--ink);">Do I need medical experience to own a med spa?</span>
           <span class="faq-arrow" style="color:var(--phos);font-size:18px;transition:transform .2s;">+</span>
         </div>
-        <div class="faq-a" style="display:none;padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
+        <div class="faq-a" style="padding:0 18px 16px;font-size:13px;color:var(--ink-dim);line-height:1.7;">
           Not necessarily. Most states allow non-physician ownership <strong style="color:var(--ink);">with a licensed Medical Director</strong> overseeing clinical operations. Requirements vary by state — always consult a healthcare attorney. The business side (marketing, operations, finance) requires no clinical training. <a href="/faq.html" style="color:var(--phos);">More operational FAQ →</a>
         </div>
       </div>
@@ -1759,7 +2124,6 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
 </section>
 
 <style>
-  .faq-item.open .faq-a { display:block !important; }
   .faq-item.open .faq-arrow { transform:rotate(45deg); }
   .faq-q:hover { background:var(--bg-2); }
   .faq-read-more:hover { border-color:var(--phos) !important; box-shadow: 0 0 12px rgba(110,255,138,0.2); transform:translateY(-1px); }
@@ -1819,6 +2183,9 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
       try {
         var lenis = new Lenis({ duration: 1.15, smoothWheel: true });
         window.__lenis = lenis;
+        // Reveal-on-scroll: Lenis programmatic scroll doesn't always fire native
+        // scroll events, so trigger the reveal from Lenis's own scroll stream too.
+        lenis.on('scroll', function() { if (window.__checkReveals) window.__checkReveals(); });
         function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
         // Anchor links — let Lenis handle the glide
@@ -1893,7 +2260,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
   //    TIMING FIX: Only reveal on actual user scroll. No rAF loop, no hard-fallback timer.
   //    Elements in the first viewport get revealed once on load; everything else waits
   //    until the user scrolls to it — so animations play DURING scroll, not before.
-  var grids = document.querySelectorAll('.features-grid, .manifesto-grid, .agent-grid, .niche-grid, .stack-grid, .case-grid');
+  var grids = document.querySelectorAll('.features-grid, .manifesto-grid, .agent-grid, .niche-grid, .stack-grid, .case-grid, .trust-bar, .ww-panel, .org-tree, .compare-table, .final-cta');
   grids.forEach(function(g) { g.classList.add('reveal-host'); });
   var intro = document.querySelectorAll('.section-intro');
   intro.forEach(function(el) { el.classList.add('reveal'); });
@@ -1949,6 +2316,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
       window.removeEventListener('touchmove', onScroll);
     }
 
+    window.__checkReveals = checkReveals;
     var pending = false;
     function onScroll() {
       if (pending) return;
@@ -2019,6 +2387,45 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
     
     metricBoxes.forEach(function(box) {
       metricObserver.observe(box);
+    });
+  }
+})();
+</script>
+
+<button id="backToTop" aria-label="Back to top" title="Back to top">↑</button>
+<script>
+(function() {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var btt = document.getElementById('backToTop');
+  var nav = document.querySelector('nav');
+  function onScroll() {
+    if (btt) btt.classList.toggle('show', window.scrollY > 600);
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  if (btt) btt.addEventListener('click', function() {
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.4 });
+    else window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  // Magnetic pull on primary CTAs (pointer:fine only)
+  if (!reduced && window.matchMedia('(pointer:fine)').matches) {
+    document.querySelectorAll('.btn-primary, .nav-cta').forEach(function(btn) {
+      var raf = null, tx = 0, ty = 0;
+      btn.addEventListener('mousemove', function(e) {
+        var r = btn.getBoundingClientRect();
+        tx = (e.clientX - (r.left + r.width / 2)) * 0.22;
+        ty = (e.clientY - (r.top + r.height / 2)) * 0.22;
+        if (!raf) raf = requestAnimationFrame(function() {
+          btn.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
+          raf = null;
+        });
+      });
+      btn.addEventListener('mouseleave', function() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null; btn.style.transform = '';
+      });
     });
   }
 })();
