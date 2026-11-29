@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 Sitemap: https://focusrunner.io/sitemap.xml
 
 # LLM / AI bot allowlist — per Adam Clarke, "SEO 2026" Ch.11
@@ -14,4 +15,12 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 User-agent: GrokBot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Bytespider
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: meta-externalagent
 Allow: /

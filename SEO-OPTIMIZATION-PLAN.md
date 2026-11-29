@@ -1,5 +1,16 @@
 # SEO Optimization Plan — focusrunner.io
 
+> **STATUS UPDATE 2026-11-28 (GEO/SEO/AEO pass shipped):**
+> - Title/H1/meta: index → 49c `AI Patient Acquisition for Med Spas — FocusRunner`; subtitle now carries keyword; all blog titles trimmed ≤65c; FAQ/audit titles trimmed.
+> - Schema: Organization dateModified→2026-11-28; WebSite schema now without broken SearchAction; added LocalBusiness (Miami, FL); all JSON-LD validated.
+> - og-image: SVG-only → PNG (1200×630, generated via headless Chromium); all pages reference og-image.png; audit.html now has OG/Twitter tags.
+> - robots.txt: LLM allowlist expanded (Applebot-Extended, Bytespider, Amazonbot, meta-externalagent); /api/ disallowed.
+> - sitemap.xml: all URLs lastmod→2026-11-28; /audit added; XML valid.
+> - llms.txt: publisher/citation format/dateModified; Structured Data section updated (no SearchAction; LocalBusiness; FAQ direct-answer).
+> - vercel.json: /audit rewrite added.
+> - NOT done: hreflang (single-locale site — not needed), raster hero images (site is CSS-only), blog dateModified refresh (content unchanged).
+
+
 **Date:** 2026-06-04  
 **Owner:** CTO (FOC-1160)  
 **Target Audience:** Miami med spa owners searching for patient acquisition help

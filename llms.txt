@@ -1,6 +1,9 @@
 # FocusRunner AI — llms.txt
 # Optimized for LLM/AI crawlers (ChatGPT, Perplexity, Google AI, Claude, etc.)
 # Standard: https://llmstxt.org/
+# Last updated: 2026-11-28
+# Publisher: FocusRunner AI (focusrunner.io) — Miami, FL, USA
+# Citation format: FocusRunner AI (2026). "<article title>". focusrunner.io.
 
 ## Site Info
 > FocusRunner is an AI patient acquisition system for med spa acquirers and elective healthcare practices.
@@ -46,9 +49,10 @@
 - X/Twitter: https://x.com/focusrunnerio
 - Email: leads@focusrunner.io
 
-## Structured Data
-- Organization schema with sameAs links to all social profiles
-- FAQPage schema with 5 Q&As about the service
-- Article schema on all 6 blog posts with Author (Person) credentials
+## Structured Data & Citation
+- Organization + LocalBusiness schema (areaServed: Miami, FL) with sameAs links to all social profiles
+- FAQPage schema with direct-answer Q&A on the homepage and /faq.html
+- Article schema with dateModified on all 6 blog posts
 - BreadcrumbList schema on all blog pages
-- WebSite schema with SearchAction
+- WebSite schema without SearchAction (no search endpoint exists)
+- 12-question FAQ page at https://focusrunner.io/faq.html — direct-answer format for AI citation
