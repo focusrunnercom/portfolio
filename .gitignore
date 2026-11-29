@@ -28,3 +28,16 @@ dist-ssr
 __pycache__/
 .env*
 .env.local
+
+# internal ops docs — never ship on the public repo
+CEO-DAILY-PLAN-*.md
+CEO-SITREP-*.md
+DB-SCHEMA.md
+LEAD-CAPTURE-LANDING.md
+README.md
+SEO-OPTIMIZATION-PLAN.md
+cli-dialer.py
+cmo-working-context.md
+email_blast_batch.py
+DOGFOOD-REPORT.md
+SITREP-*.md

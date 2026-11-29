@@ -17,7 +17,7 @@
 - Description: AI patient acquisition system for med spa acquirers. Deploy automated lead capture, nurture, and booking in 7 days.
 
 ### Blog — Med Spa Acquisition & AI Marketing
-- URL: https://focusrunner.io/#blog
+- URL: https://focusrunner.io/blog/
 - Description: In-depth guides on med spa acquisition, valuation, AI marketing, and patient acquisition costs.
 
 ### State of Med Spa Acquisition 2026 (Original Research)
