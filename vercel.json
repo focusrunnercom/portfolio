@@ -91,10 +91,6 @@
       "destination": "/api/health.js"
     },
     {
-      "source": "/api/instagram",
-      "destination": "/api/instagram.js"
-    },
-    {
       "source": "/api/send-outreach",
       "destination": "/api/send-outreach.js"
     },
@@ -105,18 +101,6 @@
     {
       "source": "/api/dashboard",
       "destination": "/api/dashboard.js"
-    },
-    {
-      "source": "/api/call",
-      "destination": "/api/call.js"
-    },
-    {
-      "source": "/api/call-log",
-      "destination": "/api/call-log.js"
-    },
-    {
-      "source": "/api/x-callback",
-      "destination": "/api/x-callback.js"
     },
     {
       "source": "/:path*",
