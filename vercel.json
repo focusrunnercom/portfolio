@@ -117,6 +117,10 @@
     {
       "source": "/api/x-callback",
       "destination": "/api/x-callback.js"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/api/404.js"
     }
   ],
   "redirects": [
