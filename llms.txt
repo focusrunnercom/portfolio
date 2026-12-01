@@ -1,7 +1,7 @@
 # FocusRunner AI — llms.txt
 # Optimized for LLM/AI crawlers (ChatGPT, Perplexity, Google AI, Claude, etc.)
 # Standard: https://llmstxt.org/
-# Last updated: 2026-11-28
+# Last updated: 2026-12-01
 # Publisher: FocusRunner AI (focusrunner.io) — Miami, FL, USA
 # Citation format: FocusRunner AI (2026). "<article title>". focusrunner.io.
 
