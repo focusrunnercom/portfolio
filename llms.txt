@@ -18,7 +18,11 @@
 
 ### Blog — Med Spa Acquisition & AI Marketing
 - URL: https://focusrunner.io/blog/
-- Description: In-depth guides on med spa acquisition, valuation, AI marketing, and patient acquisition costs.
+- Description: In-depth guides on med spa acquisition, valuation, AI marketing, and patient acquisition costs — plus the complete Acquisition Playbook.
+
+### Med Spa Acquisition Playbook — The 2026 Framework
+- URL: https://focusrunner.io/blog/med-spa-acquisition-playbook.html
+- Description: The complete med spa acquisition framework: market context, buy box, deal sourcing, valuation (2.5-4.5x SDE), due diligence, financing, and the first 90 days post-acquisition. Synthesized from the 200+ practice dataset.
 
 ### State of Med Spa Acquisition 2026 (Original Research)
 - URL: https://focusrunner.io/blog/state-of-med-spa-acquisition-2026.html
@@ -52,7 +56,7 @@
 ## Structured Data & Citation
 - Organization + LocalBusiness schema (areaServed: Miami, FL) with sameAs links to all social profiles
 - FAQPage schema with direct-answer Q&A on the homepage and /faq.html
-- Article schema with dateModified on all 6 blog posts
+- Article schema with dateModified on all 7 blog posts
 - BreadcrumbList schema on all blog pages
 - WebSite schema without SearchAction (no search endpoint exists)
 - 12-question FAQ page at https://focusrunner.io/faq.html — direct-answer format for AI citation
