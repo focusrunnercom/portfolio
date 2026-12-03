@@ -1279,7 +1279,7 @@
       "name": "What does it cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "$2,500 one-time setup fee plus $2,500 per month. This covers the landing page, AI chatbot, SMS and email follow-ups, CRM pipeline, and monthly optimization and reporting."
+        "text": "$2,500 one-time setup fee plus $1,500 per month. This covers the landing page, AI chatbot, SMS and email follow-ups, CRM pipeline, and monthly optimization and reporting."
       }
     },
     {
@@ -1394,7 +1394,7 @@
       <span style="color:var(--line-bright);">|</span>
       <span class="t-item"><strong style="color:var(--phos);">7-day</strong> deployment</span>
       <span style="color:var(--line-bright);">|</span>
-      <span class="t-item"><strong style="color:var(--phos);">$2,500</strong>/month — performance guaranteed</span>
+      <span class="t-item"><strong style="color:var(--phos);">$1,500</strong>/month — performance guaranteed</span>
       <span style="color:var(--line-bright);">|</span>
       <span class="t-item">Serving <strong style="color:var(--phos);">med spa acquirers</strong> nationwide</span>
     </div>
@@ -1787,7 +1787,7 @@ function toggleCase(id) {
   var toggle = card.querySelector('.toggle-text');
   if (isOpen) {
     card.classList.remove('open');
-    if (toggle) toggle.textContent = 'Read more';
+    if (toggle) toggle.textContent = toggle.dataset.label || 'Read more';
   } else {
     card.classList.add('open');
     if (toggle) toggle.textContent = 'Read less';
@@ -1860,7 +1860,7 @@ function closeMenu() {
           <div class="case-tag">FRAMEWORK · Dec 2, 2026</div>
           <h3>Med Spa Acquisition Playbook — The 2026 Framework</h3>
           <p class="case-sub">The complete acquisition playbook: market context, buy box, sourcing, valuation, due diligence, financing, and the 90-day post-acquisition plan.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1876,7 +1876,7 @@ function closeMenu() {
           <div class="case-tag">GUIDE · May 23, 2026</div>
           <h3>How to Acquire a Med Spa — Complete Guide (2026)</h3>
           <p class="case-sub">Sourcing deals, valuation, due diligence, financing, and post-acquisition AI patient acquisition. Everything you need to buy your first med spa.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1892,7 +1892,7 @@ function closeMenu() {
           <div class="case-tag">DATA · May 30, 2026</div>
           <h3>Med Spa Patient Acquisition Costs — 2026 Benchmarks</h3>
           <p class="case-sub">Detailed breakdown by channel: Google Ads, Meta, organic SEO, and AI-powered acquisition. Industry benchmarks and optimization strategies.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1908,7 +1908,7 @@ function closeMenu() {
           <div class="case-tag">TECHNOLOGY · June 6, 2026</div>
           <h3>AI Marketing for Medical Aesthetics — The 2026 Playbook</h3>
           <p class="case-sub">How AI chatbots, automated follow-ups, ad optimization, and CRM pipelines are transforming med spa marketing. Complete implementation guide with economics.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1924,7 +1924,7 @@ function closeMenu() {
           <div class="case-tag">FINANCE · June 13, 2026</div>
           <h3>Med Spa Valuation Methods — What Your Practice Is Worth</h3>
           <p class="case-sub">SDE multiples, EBITDA multiples, what drives valuation higher or lower, and how AI patient acquisition systems increase practice value by 0.5–1.0x.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1940,7 +1940,7 @@ function closeMenu() {
           <div class="case-tag">TEMPLATE · June 20, 2026</div>
           <h3>Case Study Template — Document Your Acquisition Results</h3>
           <p class="case-sub">Structured template for documenting med spa acquisition results with AI patient acquisition systems. Before/after metrics and ROI framework.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
@@ -1956,7 +1956,7 @@ function closeMenu() {
           <div class="case-tag">RESEARCH · June 27, 2026</div>
           <h3>State of Med Spa Acquisition 2026 — Original Research Report</h3>
           <p class="case-sub">Data-driven analysis of med spa M&A: valuation multiples, AI acquisition premium, geographic hotspots, and service mix trends. Based on 200+ practices.</p>
-          <button class="case-toggle"><span class="chevron">▾</span> Read preview</button>
+          <button class="case-toggle"><span class="chevron">▾</span> <span class="toggle-text" data-label="Read preview">Read preview</span></button>
         </div>
       </div>
       <div class="case-body"><div class="case-body-inner">
