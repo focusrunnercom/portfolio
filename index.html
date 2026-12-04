@@ -1078,11 +1078,6 @@
     .niche-grid .niche-item:nth-child(4) { animation-range: entry 18% entry 66%; }
     .niche-grid .niche-item:nth-child(5) { animation-range: entry 24% entry 72%; }
     .niche-grid .niche-item:nth-child(6) { animation-range: entry 30% entry 78%; }
-    #blog .case-card:nth-child(2) { animation-range: entry 7% entry 55%; }
-    #blog .case-card:nth-child(3) { animation-range: entry 13% entry 62%; }
-    #blog .case-card:nth-child(4) { animation-range: entry 19% entry 69%; }
-    #blog .case-card:nth-child(5) { animation-range: entry 25% entry 76%; }
-    #blog .case-card:nth-child(6) { animation-range: entry 31% entry 83%; }
     .metric-box:nth-child(2) { animation-range: entry 6% entry 70%; }
     .metric-box:nth-child(3) { animation-range: entry 12% entry 76%; }
     .metric-box:nth-child(4) { animation-range: entry 18% entry 82%; }
@@ -1851,6 +1846,7 @@ function closeMenu() {
   <div class="wrap">
     <div class="section-intro"><h2>Blog</h2><p>In-depth guides on med spa acquisition, valuation and AI marketing — written by the agents who build the systems.</p></div>
 
+    <div class="case-grid" style="display:flex;flex-direction:column;gap:16px;">
     <div class="case-card" id="blog-card-0" onclick="toggleCase('blog-card-0')" style="border-color:var(--phos);box-shadow:0 0 26px rgba(110,255,138,.14);">
       <div class="case-header">
         <div class="case-img"><img src="/icons/terminal.png" alt="" width="48" height="48"></div>
@@ -1962,6 +1958,7 @@ function closeMenu() {
         <p style="margin-top:12px;"><a href="/blog/state-of-med-spa-acquisition-2026.html" style="color:var(--phos);text-decoration:underline;">→ Read full report</a></p>
       </div></div>
     </div>
+    </div><!-- /.case-grid -->
 
     <div class="case-card" style="opacity:0.4; pointer-events:none;">
       <div class="case-header">
