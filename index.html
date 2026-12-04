@@ -311,15 +311,13 @@
   }
   /* ===== MODERN MOTION LAYER — ambient hero grid, scanline, shimmer, marquees ==== */
 
-  /* Hero ambient: drifting phosphor grid + floating radial glow */
+  /* Hero ambient: animated perspective grid canvas + floating radial glow */
   .hero { position: relative; overflow: hidden; isolation: isolate; }
-  .hero::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background-image: linear-gradient(rgba(110,255,138,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(110,255,138,0.055) 1px, transparent 1px);
-    background-size: 44px 44px;
+  #hero-bg {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    width: 100%; height: 100%; display: block;
     -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 22%, #000 25%, transparent 78%);
     mask-image: radial-gradient(ellipse 85% 75% at 50% 22%, #000 25%, transparent 78%);
-    animation: grid-drift 26s linear infinite;
   }
   .hero::after {
     content: ''; position: absolute; top: -200px; right: -160px; width: 560px; height: 560px;
@@ -327,7 +325,6 @@
     background: radial-gradient(circle, rgba(110,255,138,0.13) 0%, rgba(110,255,138,0.04) 45%, transparent 70%);
     filter: blur(10px); animation: glow-drift 10s ease-in-out infinite alternate;
   }
-  @keyframes grid-drift { to { background-position: 44px 44px; } }
   @keyframes glow-drift { from { transform: translate(0,0) scale(1); opacity: .75; } to { transform: translate(-46px, 54px) scale(1.18); opacity: 1; } }
 
   /* Pulsing live dot on the hero topline */
@@ -1346,6 +1343,7 @@
 
 <!-- ===== HERO ===== -->
 <section class="hero">
+  <canvas id="hero-bg" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-topline">v2.0&nbsp;&nbsp;//&nbsp;&nbsp;AI PATIENT ACQUISITION&nbsp;&nbsp;·&nbsp;&nbsp;LIVE</div>
     <h1 class="hero-title">Your med spa.<br><em>Fully booked.</em></h1>
@@ -2255,6 +2253,110 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
     }, { passive: true });
   }
   
+  // 2b. Hero background — convex wave travelling left -> right.
+  //     Perspective-projected phosphor grid; a convex bump (pushed toward the
+  //     viewer) sweeps across horizontally, nodes rise, then recede.
+  (function () {
+    var hero = document.querySelector('.hero');
+    var canvas = document.getElementById('hero-bg');
+    if (!hero || !canvas) return;
+    var ctx = canvas.getContext('2d');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      W = hero.offsetWidth; H = hero.offsetHeight;
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var COLS = 30, ROWS = 15;
+    var X_MIN = -1.7, X_MAX = 1.7;
+    var Z_NEAR = 0.30, Z_FAR = 1.45;
+    var CAM_H = 0.36, FOCAL = 0.52;
+    var PERIOD = 4600;
+    var START = performance.now();
+
+    function gauss(v, sc) { return Math.exp(-(v * v) / (2 * sc * sc)); }
+
+    function project(x, z) {
+      var s = (H * FOCAL) / z;
+      return [W / 2 + x * s, H * 0.28 + CAM_H * s, s];
+    }
+
+    function draw(now) {
+      var t = ((now - START) % PERIOD) / PERIOD;
+      var waveX = X_MIN - 0.4 + (X_MAX - X_MIN + 0.8) * t;
+      var pts = [];
+      for (var j = 0; j <= ROWS; j++) {
+        var z = Z_NEAR + (Z_FAR - Z_NEAR) * (j / ROWS);
+        pts[j] = [];
+        for (var i = 0; i <= COLS; i++) {
+          var x = X_MIN + (X_MAX - X_MIN) * (i / COLS);
+          var bump = 0.26 * gauss(x - waveX, 0.46);
+          var zEff = Math.max(0.16, z - bump);
+          var p = project(x, zEff);
+          pts[j][i] = { sx: p[0], sy: p[1], bump: bump };
+        }
+      }
+      ctx.clearRect(0, 0, W, H);
+
+      // depth-direction columns
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(110,255,138,0.27)';
+      ctx.beginPath();
+      for (var ci = 0; ci <= COLS; ci += 2) {
+        for (var cj = 0; cj <= ROWS; cj++) {
+          var cp = pts[cj][ci];
+          if (cj === 0) ctx.moveTo(cp.sx, cp.sy); else ctx.lineTo(cp.sx, cp.sy);
+        }
+      }
+      ctx.stroke();
+
+      // width-direction rows
+      for (var j2 = 0; j2 <= ROWS; j2++) {
+        var zn = j2 / ROWS;
+        ctx.strokeStyle = 'rgba(110,255,138,' + (0.50 * (1 - zn * 0.60)).toFixed(3) + ')';
+        ctx.beginPath();
+        for (var i2 = 0; i2 <= COLS; i2++) {
+          var qp = pts[j2][i2];
+          if (i2 === 0) ctx.moveTo(qp.sx, qp.sy); else ctx.lineTo(qp.sx, qp.sy);
+        }
+        ctx.stroke();
+      }
+
+      // nodes — brighter & larger near the bump peak
+      for (var j3 = 0; j3 <= ROWS; j3 += 2) {
+        for (var i3 = 0; i3 <= COLS; i3 += 2) {
+          var n = pts[j3][i3];
+          var r = 1.2 + n.bump * 6.4;
+          var a = Math.min(0.92, 0.30 + n.bump * 2.3);
+          ctx.fillStyle = 'rgba(170,255,190,' + a.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(n.sx, n.sy, r, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Standard rAF loop — the browser itself pauses rAF when the tab is
+    // hidden, so no manual visibility bookkeeping is needed.
+    function tick(now) {
+      draw(now);
+      requestAnimationFrame(tick);
+    }
+
+    if (reduced) {
+      draw(START); // one static frame — grid stays visible, no motion
+    } else {
+      draw(performance.now()); // guaranteed first frame (sync)
+      requestAnimationFrame(tick);
+    }
+  })();
+
   // 3. Scroll progress bar (phosphor, top of viewport)
   var bar = document.getElementById('scrollBar');
   if (bar && !reduced) {
