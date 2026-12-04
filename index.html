@@ -1056,17 +1056,17 @@
   .metric-box:hover .val { animation-duration: 1.4s; }
 
   /* Feature cards (testimonials): 3D tilt + radial glow */
-  .feature { position: relative; overflow: hidden; }
-  .feature::before {
+  .feature, .manifesto-item { position: relative; overflow: hidden; }
+  .feature::before, .manifesto-item::before {
     content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
     background: radial-gradient(300px circle at 0% 0%, rgba(110,255,138,.12), transparent 62%);
     transition: opacity .35s var(--ease-out);
   }
-  .feature:hover {
+  .feature:hover, .manifesto-item:hover {
     transform: perspective(1000px) rotateX(6deg) translateY(-5px) scale(1.02);
     box-shadow: 0 12px 28px rgba(0,0,0,.34), 0 0 24px rgba(110,255,138,.10);
   }
-  .feature:hover::before { opacity: 1; }
+  .feature:hover::before, .manifesto-item:hover::before { opacity: 1; }
 
   /* --- Scroll-driven reveals: richer keyframe + staggered per-item range --- */
   @supports (animation-timeline: view()) {
@@ -1093,8 +1093,8 @@
 
   /* Reduced-motion kill-switches for the new motion */
   @media (prefers-reduced-motion: reduce) {
-    .niche-item:hover, .feature:hover, .case-card:hover, .metric-box:hover { transform: none !important; box-shadow: none !important; }
-    .niche-item:hover::before, .feature:hover::before, .metric-box:hover::after { opacity: 0 !important; }
+    .niche-item:hover, .feature:hover, .manifesto-item:hover, .case-card:hover, .metric-box:hover { transform: none !important; box-shadow: none !important; }
+    .niche-item:hover::before, .feature:hover::before, .manifesto-item:hover::before, .metric-box:hover::after { opacity: 0 !important; }
     .niche-item:hover .icon img, .case-card:hover .chevron, .case-card:hover::before, .case-card:hover::after { animation: none !important; }
     .case-card:hover .case-img img { transform: none !important; box-shadow: none !important; }
     .case-card:hover::after, .case-card:hover::before { opacity: 0 !important; }
