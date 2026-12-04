@@ -92,43 +92,47 @@
 
   /* Site motion principles (shared with focusrunner.io) */
   :root { --ease-out: cubic-bezier(0.25,0.46,0.45,0.94); --ease-snap: cubic-bezier(0.19,1,0.22,1); --ease-spring: cubic-bezier(0.34,1.56,0.64,1); }
-  @keyframes fade-up { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: none; } }
+  @keyframes fade-up { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
   @keyframes slide-down { from { opacity:0; transform: translateY(-100%); } to { opacity:1; transform: none; } }
-  @keyframes fade-in-up-view { from { opacity:0; transform: translateY(26px); } to { opacity:1; transform: none; } }
-  @keyframes sheen-sweep { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(250%) skewX(-18deg); } }
+  @keyframes fade-in-up-view { from { opacity:0; transform: translateY(30px) scale(0.98); } to { opacity:1; transform: translateY(0) scale(1); } }
+  @keyframes sheen-sweep { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(250%) skewX(-18deg); } }
 
   nav { animation: slide-down .5s var(--ease-snap) both; }
   .crumb { animation: fade-up .45s var(--ease-snap) .1s both; }
   article .meta, .subtitle { animation: fade-up .45s var(--ease-snap) .2s both; }
   article h1 { animation: fade-up .55s var(--ease-snap) .15s both; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    article h2, article h3, article p, article ul, article ol, article blockquote,
-    article table, .cta-box, .cta-box h3, .cta-box p, .disclaimer,
-    .related-grid a {
-      animation: fade-in-up-view .7s var(--ease-snap) both;
+  /* Scroll-driven reveals — same principles as the Case Studies section (no JS) */
+  @supports (animation-timeline: view()) {
+    article h2, article h3, article p, article ul, article ol, article li,
+    article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
+    .disclaimer, .related-grid a{
+      animation: fade-in-up-view linear both;
       animation-timeline: view();
-      animation-range: entry 8% entry 60%;
+      animation-range: entry 0% entry 60%;
     }
   }
 
-  .related-grid a { position: relative; overflow: hidden; transition: transform .2s var(--ease-spring), border-color .2s var(--ease-out), box-shadow .2s var(--ease-out); }
-  .related-grid a:hover { transform: translateY(-4px); border-color: var(--phos-dim); box-shadow: 0 6px 26px rgba(110,255,138,.14); }
-  .related-grid a::before { content:''; position:absolute; top:0; bottom:0; width:80px; background: linear-gradient(90deg, transparent, rgba(110,255,138,.16), transparent); transform: translateX(-140%) skewX(-18deg); opacity:0; pointer-events:none; }
+  /* Hover: same principles as .case-card hover (lift + glow + sheen) */
+  .related-grid a { position: relative; overflow: hidden; transition: transform .25s var(--ease-spring), border-color .2s var(--ease-out), box-shadow .25s var(--ease-out); }
+  .related-grid a:hover { transform: translateY(-4px); border-color: var(--phos-dim); box-shadow: 0 8px 30px rgba(110,255,138,.14), 0 0 22px rgba(110,255,138,.10); }
+  .related-grid a::before { content:''; position:absolute; top:0; bottom:0; width:80px; background: linear-gradient(90deg, transparent, rgba(110,255,138,.18), transparent); transform: translateX(-130%) skewX(-18deg); opacity:0; pointer-events:none; }
   .related-grid a:hover::before { opacity:1; animation: sheen-sweep .85s var(--ease-out); }
   .related-grid a:hover .rg-title { color: var(--phos); }
   .related-grid a:hover .rg-tag { color: #8affa0; text-shadow: 0 0 14px rgba(110,255,138,.45); }
 
-  .btn { transition: all .15s var(--ease-out); }
+  .btn { transition: all .2s var(--ease-out); }
   .btn:hover { box-shadow: 0 0 22px rgba(110,255,138,.35); transform: translateY(-2px); }
 
   @media (prefers-reduced-motion: reduce) {
     nav, .crumb, article .meta, .subtitle, article h1 { animation: none !important; }
-    article h2, article h3, article p, article ul, article ol, article blockquote,
-    article table, .cta-box, .cta-box h3, .cta-box p, .disclaimer, .related-grid a { animation: none !important; }
+    article h2, article h3, article p, article ul, article ol, article li,
+    article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
+    .disclaimer, .related-grid a { animation: none !important; }
     .related-grid a, .btn { transition: none !important; transform: none !important; }
-    .related-grid a::before { display: none; }
+    .related-grid a::before { display: none !important; }
   }
+
 </style>
 <script type="application/ld+json">
 {
