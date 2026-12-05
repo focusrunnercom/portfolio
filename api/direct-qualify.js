@@ -145,6 +145,44 @@ async function notifyLead(lead, classification, score) {
 }
 
 // =============================================================================
+// Email deliverability guard (syntax + disposable blocklist + MX fail-open)
+// =============================================================================
+const DISPOSABLE_DOMAINS = new Set([
+  'mailinator.com', 'guerrillamail.net', 'guerrillamail.com', 'yopmail.com',
+  '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io',
+  'trashmail.com', 'sharklasers.com', 'getnada.com', 'dispostable.com',
+  'maildrop.cc', 'fakeinbox.com', 'mailnesia.com', 'throwawaymail.com',
+  'mintemail.com', 'spam4.me', 'discard.email', 'tempinbox.com',
+]);
+function emailGuardProblem(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'syntax';
+  if (DISPOSABLE_DOMAINS.has(e.split('@')[1])) return 'disposable';
+  return null;
+}
+function mxProblem(email) {
+  return new Promise((resolve) => {
+    const dom = String(email || '').trim().toLowerCase().split('@')[1];
+    if (!dom) return resolve('syntax');
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    setTimeout(() => finish(null), 2500); // fail-open on slow DNS
+    require('dns').promises.resolveMx(dom).then(
+      (r) => finish(Array.isArray(r) && r.length ? null : 'no-mx'),
+      (err) => finish(err && (err.code === 'ENODOMAIN' || err.code === 'ENOTFOUND') ? 'no-mx' : null)
+    );
+  });
+}
+// Returns problem string or null. Missing email is allowed (no bounce risk).
+async function leadEmailProblem(email) {
+  const e = String(email || '').trim();
+  if (!e) return null;
+  const syn = emailGuardProblem(e);
+  if (syn) return syn;
+  return mxProblem(e);
+}
+
+// =============================================================================
 // HTTP Helpers (delegated to _middleware.js)
 // =============================================================================
 
@@ -196,6 +234,12 @@ module.exports = async function directQualifyHandler(req, res) {
     const isFormMode = !!(ad_spend || booking_rate || timeline);
 
     if (isFormMode) {
+      const eProblem = await leadEmailProblem(email);
+      if (eProblem) {
+        console.warn('[direct-qualify] rejected lead:', eProblem, email);
+        res.writeHead(400, corsHeaders());
+        return res.end(JSON.stringify({ error: 'email_unreachable', reason: eProblem }));
+      }
       const score = calcFormScore(ad_spend, booking_rate, timeline);
       const classification = classifyNumeric(score);
       const qualification = { score, classification, summary: (name || 'Prospect') + ' \u2014 ' + classification + '. Score ' + score + '/100. Ad spend: ' + (ad_spend || 'n/a') };
@@ -221,6 +265,12 @@ module.exports = async function directQualifyHandler(req, res) {
 
     // Chat mode: all fields in one shot
     if (practice && volume) {
+      const eProblem = await leadEmailProblem(email);
+      if (eProblem) {
+        console.warn('[direct-qualify] rejected lead:', eProblem, email);
+        res.writeHead(400, corsHeaders());
+        return res.end(JSON.stringify({ error: 'email_unreachable', reason: eProblem }));
+      }
       const result = qualify({ practice, volume, spend });
       const qualification = { score: result.numericScore, classification: result.score, summary: 'Practice: ' + practice + ', volume: ' + volume + '/mo \u2192 ' + result.score, next_action: result.next_action };
       const leadId = storeLead({ name, email, phone, practice, volume, spend, qualification, source: 'direct_qualify', mode: 'chat', referral_source: page_url || '' });

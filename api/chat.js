@@ -63,12 +63,41 @@ function isPhone(s) {
   const d = String(s || '').replace(/\D/g, '');
   return d.length >= 10;
 }
+// ─── Email deliverability guard ─────────────────────────────────────────────
+// Protects sender reputation: syntax + disposable blocklist synchronously,
+// MX check async (fail-open on resolver errors, reject only hard NXDOMAIN).
+const DISPOSABLE_DOMAINS = new Set([
+  'mailinator.com', 'guerrillamail.net', 'guerrillamail.com', 'yopmail.com',
+  '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io',
+  'trashmail.com', 'sharklasers.com', 'getnada.com', 'dispostable.com',
+  'maildrop.cc', 'fakeinbox.com', 'mailnesia.com', 'throwawaymail.com',
+  'mintemail.com', 'spam4.me', 'discard.email', 'tempinbox.com',
+]);
+function emailGuardProblem(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!isEmail(e)) return 'syntax';
+  if (DISPOSABLE_DOMAINS.has(e.split('@')[1])) return 'disposable';
+  return null;
+}
+function mxProblem(email) {
+  return new Promise((resolve) => {
+    const dom = String(email || '').trim().toLowerCase().split('@')[1];
+    if (!dom) return resolve('syntax');
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    setTimeout(() => finish(null), 2500); // fail-open on slow DNS
+    require('dns').promises.resolveMx(dom).then(
+      (r) => finish(Array.isArray(r) && r.length ? null : 'no-mx'),
+      (err) => finish(err && (err.code === 'ENODOMAIN' || err.code === 'ENOTFOUND') ? 'no-mx' : null)
+    );
+  });
+}
 function missingField(c) {
   if (!c.type) return 'type';
   if (!c.volume) return 'volume';
   if (!c.name) return 'name';
   if (!c.practice) return 'practice';
-  if (!c.email || !isEmail(c.email)) return 'email';
+  if (emailGuardProblem(c.email)) return 'email';
   if (!c.phone || !isPhone(c.phone)) return 'phone';
   return null;
 }
@@ -321,7 +350,7 @@ function processLegacy(message, state) {
     name: practice,
     type: 'med spa',
   });
-  const done = isComplete(collected) || (email && phone);
+  const done = isComplete(collected) || (email && phone && !emailGuardProblem(email));
   return {
     reply: done
       ? "You're set — a specialist will text within 24 hours about your free audit."
@@ -408,18 +437,26 @@ function notifyEmail(lead, history) {
 
 function finalizeLead(collected, messages, mode) {
   const c = emptyCollected(collected);
-  if (!isComplete(c)) return;
-  const lead = {
-    id: randomUUID(),
-    ...c,
-    source: 'chat_widget',
-    mode: mode || 'unknown',
-    created_at: new Date().toISOString(),
-    history: (messages || []).slice(-30),
-  };
-  storeLead(lead);
-  notifyTelegram(lead);
-  notifyEmail(lead, messages);
+  if (!isComplete(c)) return Promise.resolve(true);
+  const syn = emailGuardProblem(c.email);
+  return Promise.resolve(syn ? syn : mxProblem(c.email)).then((problem) => {
+    if (problem) {
+      console.warn('[chat] lead rejected:', problem, c.email);
+      return false;
+    }
+    const lead = {
+      id: randomUUID(),
+      ...c,
+      source: 'chat_widget',
+      mode: mode || 'unknown',
+      created_at: new Date().toISOString(),
+      history: (messages || []).slice(-30),
+    };
+    storeLead(lead);
+    notifyTelegram(lead);
+    notifyEmail(lead, messages);
+    return true;
+  });
 }
 
 // ─── Handler ───────────────────────────────────────────────────────────────
@@ -499,7 +536,12 @@ module.exports = async function handler(req, res) {
     }
 
     if (result.complete) {
-      finalizeLead(result.collected, messages, result.mode);
+      const ok = await finalizeLead(result.collected, messages, result.mode);
+      if (!ok) {
+        result.complete = false;
+        result.reply = (result.reply ? result.reply + ' ' : '') +
+          "Hmm — that email doesn't look reachable. Could you double-check it?";
+      }
     }
 
     result.runtime_ms = Date.now() - start;
@@ -512,7 +554,11 @@ module.exports = async function handler(req, res) {
   const state = body.state || {};
   const legacy = processLegacy(message, state);
   if (legacy.complete) {
-    finalizeLead(legacy.collected, [{ role: 'user', content: message }], 'legacy');
+    const ok = await finalizeLead(legacy.collected, [{ role: 'user', content: message }], 'legacy');
+    if (!ok) {
+      legacy.complete = false;
+      legacy.reply = "Hmm — that email doesn't look reachable. Could you double-check it?";
+    }
   }
   legacy.runtime_ms = Date.now() - start;
   res.writeHead(200, corsHeaders());
