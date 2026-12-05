@@ -327,6 +327,23 @@
   }
   @keyframes glow-drift { from { transform: translate(0,0) scale(1); opacity: .75; } to { transform: translate(-46px, 54px) scale(1.18); opacity: 1; } }
 
+  /* God rays — slow-swaying phosphor beams from above (video technique: God Rays) */
+  .hero::before {
+    content: ''; position: absolute; left: -30%; top: -32%; width: 160%; height: 150%;
+    z-index: -1; pointer-events: none; transform-origin: 50% 0%;
+    background:
+      linear-gradient(97deg, transparent 44%, rgba(110,255,138,0.05) 48.5%, rgba(170,255,190,0.08) 50%, rgba(110,255,138,0.05) 51.5%, transparent 56%),
+      linear-gradient(83deg, transparent 58%, rgba(110,255,138,0.038) 62%, transparent 67%),
+      linear-gradient(111deg, transparent 29%, rgba(110,255,138,0.032) 33.5%, transparent 38.5%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 92% at 50% 0%, #000 28%, transparent 76%);
+    mask-image: radial-gradient(ellipse 72% 92% at 50% 0%, #000 28%, transparent 76%);
+    animation: rays-sway 16s ease-in-out infinite alternate;
+  }
+  @keyframes rays-sway {
+    from { transform: rotate(-2.2deg); opacity: .55; }
+    to   { transform: rotate(2.4deg); opacity: 1; }
+  }
+
   /* Pulsing live dot on the hero topline */
   .hero-topline::before {
     content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
@@ -2277,6 +2294,28 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
     var PERIOD = 4600;
     var START = performance.now();
 
+    // Pre-rendered glow sprite (radial phosphor falloff) — cheap additive glow.
+    var sprite = document.createElement('canvas');
+    var SPR = 64; sprite.width = SPR; sprite.height = SPR;
+    var sctx = sprite.getContext('2d');
+    var sg = sctx.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
+    sg.addColorStop(0, 'rgba(190,255,205,0.9)');
+    sg.addColorStop(0.25, 'rgba(110,255,138,0.45)');
+    sg.addColorStop(1, 'rgba(110,255,138,0)');
+    sctx.fillStyle = sg; sctx.fillRect(0, 0, SPR, SPR);
+
+    // LED-matrix blinkers — random grid cells that softly flash (video: LED Matrix / Shimmer Dot).
+    var blinkers = [];
+    for (var bi = 0; bi < 30; bi++) {
+      blinkers.push({
+        ci: 2 * Math.floor(Math.random() * (COLS / 2 + 1)),
+        cj: 2 * Math.floor(Math.random() * (ROWS / 2 + 1)),
+        period: 2600 + Math.random() * 3900,
+        phase: Math.random(),
+        a: 0.5 + Math.random() * 0.45
+      });
+    }
+
     function gauss(v, sc) { return Math.exp(-(v * v) / (2 * sc * sc)); }
 
     function project(x, z) {
@@ -2337,6 +2376,30 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           ctx.fill();
         }
       }
+
+      // Additive glow pass — peak halos + LED blinkers (video: Shimmer Grid glow / LED Matrix).
+      ctx.globalCompositeOperation = 'lighter';
+      for (var j4 = 0; j4 <= ROWS; j4 += 2) {
+        for (var i4 = 0; i4 <= COLS; i4 += 2) {
+          var gp = pts[j4][i4];
+          if (gp.bump < 0.10) continue;
+          var gs = 26 + gp.bump * 92;
+          ctx.globalAlpha = Math.min(0.85, gp.bump * 1.9);
+          ctx.drawImage(sprite, gp.sx - gs / 2, gp.sy - gs / 2, gs, gs);
+        }
+      }
+      for (var bI = 0; bI < blinkers.length; bI++) {
+        var b = blinkers[bI];
+        var p = ((now / b.period) + b.phase) % 1;
+        var ba = Math.pow(Math.sin(p * Math.PI), 3) * b.a * (1 - (b.cj / ROWS) * 0.55);
+        if (ba < 0.02) continue;
+        var bp = pts[b.cj][b.ci];
+        var bgs = 13 + 11 * ba;
+        ctx.globalAlpha = ba;
+        ctx.drawImage(sprite, bp.sx - bgs / 2, bp.sy - bgs / 2, bgs, bgs);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
     }
 
     // Standard rAF loop — the browser itself pauses rAF when the tab is
