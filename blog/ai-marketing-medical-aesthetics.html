@@ -92,6 +92,32 @@
   }
 
   /* Site motion principles (shared with focusrunner.io) */
+
+  /* Base styles — same principles as the Case Studies section (match the playbook reference) */
+  .crumb { font-size: 12px; color: var(--ink-faint); margin-bottom: 16px; line-height: 1.6; }
+  .crumb a { color: var(--ink-dim); text-decoration: none; transition: color .2s; }
+  .crumb a:hover { color: var(--phos); }
+  .disclaimer { font-size: 12px; color: var(--ink-faint); border-left: 2px solid var(--line-bright); padding: 12px 16px; margin: 24px 0; line-height: 1.7; }
+  .disclaimer strong { color: var(--ink-dim); }
+  .related-grid { display: grid; gap: 10px; margin: 20px 0; }
+  .related-grid a { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; text-decoration: none; color: var(--ink); background: var(--bg-2); }
+  .related-grid .rg-tag { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--phos); transition: color .2s; }
+  .related-grid .rg-title { font-size: 14px; font-weight: 600; margin-top: 6px; color: var(--ink); line-height: 1.4; transition: color .2s; }
+  .related-grid .rg-desc { font-size: 12px; color: var(--ink-dim); margin-top: 4px; line-height: 1.55; }
+
+
+  .related-note { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-dim); line-height:1.6; }
+  .related-note a { color:var(--phos); text-decoration:underline; }
+  .related-title { font-size:18px; font-weight:700; color:var(--ink); margin:48px 0 16px; }
+  .key-takeaways { border:1px solid var(--phos-dim); padding:20px; margin:32px 0; background:var(--bg-2); border-radius:10px; transition: border-color .2s var(--ease-out), box-shadow .25s var(--ease-out), transform .25s var(--ease-spring); }
+  .key-takeaways h3 { color:var(--phos); font-size:14px; margin-bottom:8px; text-shadow:0 0 10px rgba(110,255,138,.35); }
+  .key-takeaways ul { margin:0; color:var(--ink); font-size:13px; list-style:none; }
+  .key-takeaways ul li { margin-bottom:6px; position:relative; padding-left:18px; }
+  .key-takeaways ul li:last-child { margin-bottom:0; }
+  .key-takeaways ul li::before { content:'▸'; color:var(--phos); position:absolute; left:0; }
+  .key-takeaways:hover { border-color:var(--phos); box-shadow:0 0 24px rgba(110,255,138,.12); transform:translateY(-2px); }
+
+
   :root { --ease-out: cubic-bezier(0.25,0.46,0.45,0.94); --ease-snap: cubic-bezier(0.19,1,0.22,1); --ease-spring: cubic-bezier(0.34,1.56,0.64,1); }
   @keyframes fade-up { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
   @keyframes slide-down { from { opacity:0; transform: translateY(-100%); } to { opacity:1; transform: none; } }
@@ -107,7 +133,7 @@
   @supports (animation-timeline: view()) {
     article h2, article h3, article p, article ul, article ol, article li,
     article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
-    .disclaimer, .related-grid a{
+    .key-takeaways, .key-takeaways li, .related-title, .related-note, .disclaimer, .related-grid a{
       animation: fade-in-up-view linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
@@ -125,11 +151,20 @@
   .btn { transition: all .2s var(--ease-out); }
   .btn:hover { box-shadow: 0 0 22px rgba(110,255,138,.35); transform: translateY(-2px); }
 
+  
+  /* Staggered reveal of related cards — same nth-child delay principle as .case-card */
+  .related-grid a:nth-child(1) { transition-delay: 0s; }
+  .related-grid a:nth-child(2) { transition-delay: .1s; }
+  .related-grid a:nth-child(3) { transition-delay: .2s; }
+  .related-grid a:nth-child(4) { transition-delay: .3s; }
+  .related-grid a:nth-child(5) { transition-delay: .4s; }
+  .related-grid a:nth-child(6) { transition-delay: .5s; }
+
   @media (prefers-reduced-motion: reduce) {
     nav, .crumb, article .meta, .subtitle, article h1 { animation: none !important; }
     article h2, article h3, article p, article ul, article ol, article li,
     article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
-    .disclaimer, .related-grid a { animation: none !important; }
+    .key-takeaways, .key-takeaways li, .related-title, .related-note, .disclaimer, .related-grid a { animation: none !important; }
     .related-grid a, .btn { transition: none !important; transform: none !important; }
     .related-grid a::before { display: none !important; }
   }
@@ -200,12 +235,13 @@
 <body>
 <nav><div class="nav-inner"><a href="/" class="logo">&gt;_ <span class="logo-text">FocusRunner</span></a><a href="/" class="back-link">← Back to Site</a></div></nav>
 <article><div class="wrap">
+<div class="crumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › AI Marketing for Medical Aesthetics</div>
 <h1>AI Marketing for Medical Aesthetics — The 2026 Playbook</h1>
 <div class="meta">Published 2026-06-06 · Updated 2026-06-06 · FocusRunner AI</div>
 <p>AI marketing isn't a buzzword in medical aesthetics — it's the operating system that top-performing med spas are building their practices on. By 2026, practices using AI-driven patient acquisition are booking 3–5x more consultations per marketing dollar than those relying on manual processes. Here's how it works and how to implement it.</p>
-<div class="key-takeaways" style="border:1px solid var(--phos-dim);padding:20px;margin:32px 0;background:var(--bg-2);">
-<h3 style="color:var(--phos);font-size:14px;margin-bottom:8px;">⚡ Key Takeaways</h3>
-<ul style="margin:0;color:var(--ink);font-size:13px;">
+<div class="key-takeaways">
+<h3>⚡ Key Takeaways</h3>
+<ul>
   <li>AI-powered practices book 3–5x more consultations per marketing dollar than manual-only competitors.</li>
   <li>The four-layer AI stack: chatbot lead capture → automated SMS/email nurture → AI ad optimization → predictive retention.</li>
   <li>Month 1: 10–15 qualified leads. Month 3 steady-state: 20–50 qualified leads/month — depending on market size.</li>
@@ -262,17 +298,15 @@
   <li><strong>Month 3</strong>: Steady-state. 20–50 qualified leads/month, depending on market size and service mix.</li>
 </ul>
 <blockquote>The practices winning in 2026 aren't the ones spending more on ads. They're the ones with infrastructure that captures, qualifies, and converts every lead that enters their funnel. AI is that infrastructure.</blockquote>
-<div style="border:1px solid var(--line);padding:20px;margin:32px 0;background:var(--bg-2);">
-<h3 style="color:var(--phos);font-size:16px;margin-bottom:12px;">Related Articles</h3>
-<ul style="list-style:none;margin:0;">
-<li style="margin-bottom:6px;">→ <a href="/blog/med-spa-acquisition-playbook.html" style="color:var(--phos);text-decoration:underline;"><strong>Med Spa Acquisition Playbook</strong> — the complete framework</a></li>
-<li style="margin-bottom:6px;">→ <a href="/blog/med-spa-patient-acquisition-costs.html" style="color:var(--phos);text-decoration:underline;">Med Spa Patient Acquisition Costs</a></li>
-<li style="margin-bottom:6px;">→ <a href="/blog/case-study-template.html" style="color:var(--phos);text-decoration:underline;">Case Study Template</a></li>
-</ul>
-<p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-dim);line-height:1.6;">Need a read on your own acquisition or funnel? <a href="/audit" style="color:var(--phos);text-decoration:underline;">Get a free patient acquisition audit</a>.</p>
+<h2 class="related-title">Related articles in this cluster</h2>
+<div class="related-grid">
+  <a href="/blog/med-spa-acquisition-playbook.html"><div class="rg-tag">Framework · 2026</div><div class="rg-title">Med Spa Acquisition Playbook</div><div class="rg-desc">The complete 8-step framework — buy box, sourcing, valuation, diligence, financing, first 90 days.</div></a>
+  <a href="/blog/med-spa-patient-acquisition-costs.html"><div class="rg-tag">Data · Acquisition Costs</div><div class="rg-title">Med Spa Patient Acquisition Costs</div><div class="rg-desc">Real channel-by-channel PAC data and the target-PAC matrix.</div></a>
+  <a href="/blog/case-study-template.html"><div class="rg-tag">Template · Case Study</div><div class="rg-title">Med Spa AI Implementation Case Study Template</div><div class="rg-desc">Five-metric before/after case study structure for acquisition results.</div></a>
 </div>
-<div style="border-left:2px solid var(--line-bright);padding:12px 16px;margin:24px 0;color:var(--ink-faint);font-size:12px;">
-<strong style="color:var(--ink-dim);">Sources & Further Reading:</strong><br>
+<p class="related-note">Need a read on your own acquisition or funnel? <a href="/audit">Get a free patient acquisition audit</a>.</p>
+<div class="disclaimer">
+<strong>Sources & Further Reading:</strong><br>
 → McKinsey & Company — The State of AI in 2025: Enterprise Adoption & ROI Data<br>
 → Salesforce — State of the Connected Customer, 6th Edition: AI in Service<br>
 → Google Research — BERT & Entity Understanding in Modern Search: 2025 Update

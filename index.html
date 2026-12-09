@@ -2276,6 +2276,9 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
     if (!hero || !canvas) return;
     var ctx = canvas.getContext('2d');
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hopDbgMul = 0;
+    var hopM = window.location.search.match(/hopdebug=(\d+)/);
+    if (hopM) { window.__hopDbgOn = true; hopDbgMul = Math.max(1, Math.min(20, parseInt(hopM[1], 10))); }
     var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resize() {
@@ -2308,12 +2311,98 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
     var blinkers = [];
     for (var bi = 0; bi < 30; bi++) {
       blinkers.push({
-        ci: 2 * Math.floor(Math.random() * (COLS / 2 + 1)),
-        cj: 2 * Math.floor(Math.random() * (ROWS / 2 + 1)),
+        ci: 2 * Math.floor(Math.random() * ((COLS >> 1) + 1)),
+        cj: 2 * Math.floor(Math.random() * ((ROWS >> 1) + 1)),
         period: 2600 + Math.random() * 3900,
         phase: Math.random(),
         a: 0.5 + Math.random() * 0.45
       });
+    }
+
+    // ── Tile-hop layer: each grid cell lifts 1 cm and falls back, one after
+    //    another, diagonal by diagonal, random order inside each diagonal. ──
+    // Physical metaphor: grid spans ~3 m wide → 1 scene unit ≈ 0.9 m → 1 cm ≈ 0.0111 u.
+    var CM_U = 0.0111;
+    var HOP_AMP = 1 * CM_U;      // 1 centimeter
+    if (hopDbgMul > 1) HOP_AMP *= hopDbgMul;  // debug-only visibility multiplier
+    var HOP_DUR = 550;           // ms per lift+fall
+    var HOP_STEP = 0.7;          // next tile starts at 70% of the previous
+    var hops = [];
+    var seq = [], seqIdx = 0;
+    function buildSeq() {
+      seq = [];
+      for (var d = 0; d <= COLS + ROWS - 2; d++) {
+        var diag = [];
+        for (var i = 0; i < COLS; i++) {          // cell top-left corners only
+          var j = d - i;
+          if (j >= 0 && j < ROWS) diag.push([i, j]);
+        }
+        for (var k = diag.length - 1; k > 0; k--) {  // Fisher-Yates: arbitrary order
+          var m = Math.floor(Math.random() * (k + 1));
+          var tmp = diag[k]; diag[k] = diag[m]; diag[m] = tmp;
+        }
+        for (var q = 0; q < diag.length; q++) seq.push(diag[q]);
+      }
+      seqIdx = 0;
+    }
+    buildSeq();
+    // A cell is animatable only if its projected quad intersects the viewport —
+    // off-screen cells (grid is wider than the frame by design) are skipped
+    // without consuming a step slot.
+    // Visibility is checked against the LIVE projected points (the wave bump
+    // warps depth over time, so static projection is not enough).
+    function cellVisible(i, j, pts2) {
+      var a2 = pts2[j] && pts2[j][i], c2 = pts2[j + 1] && pts2[j + 1][i + 1];
+      if (!a2 || !c2) return false;
+      var cx = (a2.sx + c2.sx) / 2, cy = (a2.sy + c2.sy) / 2;
+      return cx > W * 0.05 && cx < W * 0.95 && cy > 4 && cy < H * 0.98;
+    }
+    var nextHopAt = performance.now() + 300;
+    function stepHops(now, pts2) {
+      var skipBudget = 80;  // off-screen cells burn ≤80 pops/frame — no spin
+      while (now >= nextHopAt) {
+        if (seqIdx >= seq.length) buildSeq();  // reshuffle and sweep again
+        var c = seq[seqIdx++];
+        if (!cellVisible(c[0], c[1], pts2)) {
+          if (--skipBudget <= 0) break;  // retry next frame with fresh budget
+          continue;
+        }
+        nextHopAt = now + HOP_DUR * HOP_STEP;
+        hops.push({ i: c[0], j: c[1], t0: now });
+        break;
+      }
+      if (hops.length) {
+        hops = hops.filter(function (h) { return now - h.t0 < HOP_DUR; });
+      }
+    }
+    function drawHops(pts2, now) {
+      for (var hI = 0; hI < hops.length; hI++) {
+        var h = hops[hI];
+        var p = Math.min(1, Math.max(0, (now - h.t0) / HOP_DUR));
+        var lift = HOP_AMP * Math.sin(p * Math.PI);
+        var a = lift / HOP_AMP;  // 0..1
+        var cA = pts2[h.j][h.i], cB = pts2[h.j][h.i + 1];
+        var cC = pts2[h.j + 1][h.i + 1], cD = pts2[h.j + 1][h.i];
+        var lA = cA.sy - lift * cA.s, lB = cB.sy - lift * cB.s;
+        var lC = cC.sy - lift * cC.s, lD = cD.sy - lift * cD.s;
+        // near-edge side wall — sells the vertical lift
+        ctx.beginPath();
+        ctx.moveTo(cD.sx, cD.sy); ctx.lineTo(cC.sx, cC.sy);
+        ctx.lineTo(cC.sx, lC); ctx.lineTo(cD.sx, lD);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(110,255,138,' + (0.04 + 0.06 * a).toFixed(3) + ')';
+        ctx.fill();
+        // lifted tile face
+        ctx.beginPath();
+        ctx.moveTo(cA.sx, lA); ctx.lineTo(cB.sx, lB);
+        ctx.lineTo(cC.sx, lC); ctx.lineTo(cD.sx, lD);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(110,255,138,' + (0.07 + 0.13 * a).toFixed(3) + ')';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(170,255,190,' + (0.30 + 0.50 * a).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
     }
 
     function gauss(v, sc) { return Math.exp(-(v * v) / (2 * sc * sc)); }
@@ -2335,7 +2424,7 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
           var bump = 0.26 * gauss(x - waveX, 0.46);
           var zEff = Math.max(0.16, z - bump);
           var p = project(x, zEff);
-          pts[j][i] = { sx: p[0], sy: p[1], bump: bump };
+          pts[j][i] = { sx: p[0], sy: p[1], bump: bump, s: p[2] };
         }
       }
       ctx.clearRect(0, 0, W, H);
@@ -2377,6 +2466,30 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
         }
       }
 
+      // Tile hops — sequential diagonal sweep of 1 cm lifts.
+      stepHops(now, pts);
+      drawHops(pts, now);
+      if (window.__hopDbgOn) {
+        var maxLift = 0;
+        for (var hD = 0; hD < hops.length; hD++) {
+          var pD = Math.min(1, Math.max(0, (now - hops[hD].t0) / HOP_DUR));
+          var lD2 = HOP_AMP * Math.sin(pD * Math.PI);
+          if (lD2 > maxLift) maxLift = lD2;
+        }
+        window.__hopDbg = { active: hops.length, maxLiftU: +maxLift.toFixed(4), ampU: HOP_AMP, seqLen: seq.length, idx: seqIdx, last: hops.length ? [hops[hops.length - 1].i, hops[hops.length - 1].j] : null, center: hops.length ? (function () {
+          var h2 = hops[hops.length - 1];
+          var a2 = pts[h2.j][h2.i], c2 = pts[h2.j + 1][h2.i + 1];
+          return [Math.round((a2.sx + c2.sx) / 2), Math.round((a2.sy + c2.sy) / 2)];
+        })() : null, liftC: hops.length ? (function () {
+          var h2 = hops[hops.length - 1];
+          var p2 = Math.min(1, Math.max(0, (now - h2.t0) / HOP_DUR));
+          var a2 = pts[h2.j][h2.i], c2 = pts[h2.j + 1][h2.i + 1];
+          var s2 = (a2.s + c2.s) / 2;
+          var lift2 = HOP_AMP * Math.sin(p2 * Math.PI) * s2;
+          return [Math.round((a2.sx + c2.sx) / 2), Math.round((a2.sy + c2.sy) / 2 - lift2)];
+        })() : null };
+      }
+
       // Additive glow pass — peak halos + LED blinkers (video: Shimmer Grid glow / LED Matrix).
       ctx.globalCompositeOperation = 'lighter';
       for (var j4 = 0; j4 <= ROWS; j4 += 2) {
@@ -2393,7 +2506,8 @@ document.getElementById('email-lead-form').addEventListener('submit', async func
         var p = ((now / b.period) + b.phase) % 1;
         var ba = Math.pow(Math.sin(p * Math.PI), 3) * b.a * (1 - (b.cj / ROWS) * 0.55);
         if (ba < 0.02) continue;
-        var bp = pts[b.cj][b.ci];
+        var bp = pts[b.cj] && pts[b.cj][b.ci];
+        if (!bp) continue;
         var bgs = 13 + 11 * ba;
         ctx.globalAlpha = ba;
         ctx.drawImage(sprite, bp.sx - bgs / 2, bp.sy - bgs / 2, bgs, bgs);

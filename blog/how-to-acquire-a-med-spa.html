@@ -92,6 +92,32 @@
   }
 
   /* Site motion principles (shared with focusrunner.io) */
+
+  /* Base styles — same principles as the Case Studies section (match the playbook reference) */
+  .crumb { font-size: 12px; color: var(--ink-faint); margin-bottom: 16px; line-height: 1.6; }
+  .crumb a { color: var(--ink-dim); text-decoration: none; transition: color .2s; }
+  .crumb a:hover { color: var(--phos); }
+  .disclaimer { font-size: 12px; color: var(--ink-faint); border-left: 2px solid var(--line-bright); padding: 12px 16px; margin: 24px 0; line-height: 1.7; }
+  .disclaimer strong { color: var(--ink-dim); }
+  .related-grid { display: grid; gap: 10px; margin: 20px 0; }
+  .related-grid a { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; text-decoration: none; color: var(--ink); background: var(--bg-2); }
+  .related-grid .rg-tag { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--phos); transition: color .2s; }
+  .related-grid .rg-title { font-size: 14px; font-weight: 600; margin-top: 6px; color: var(--ink); line-height: 1.4; transition: color .2s; }
+  .related-grid .rg-desc { font-size: 12px; color: var(--ink-dim); margin-top: 4px; line-height: 1.55; }
+
+
+  .related-note { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-dim); line-height:1.6; }
+  .related-note a { color:var(--phos); text-decoration:underline; }
+  .related-title { font-size:18px; font-weight:700; color:var(--ink); margin:48px 0 16px; }
+  .key-takeaways { border:1px solid var(--phos-dim); padding:20px; margin:32px 0; background:var(--bg-2); border-radius:10px; transition: border-color .2s var(--ease-out), box-shadow .25s var(--ease-out), transform .25s var(--ease-spring); }
+  .key-takeaways h3 { color:var(--phos); font-size:14px; margin-bottom:8px; text-shadow:0 0 10px rgba(110,255,138,.35); }
+  .key-takeaways ul { margin:0; color:var(--ink); font-size:13px; list-style:none; }
+  .key-takeaways ul li { margin-bottom:6px; position:relative; padding-left:18px; }
+  .key-takeaways ul li:last-child { margin-bottom:0; }
+  .key-takeaways ul li::before { content:'▸'; color:var(--phos); position:absolute; left:0; }
+  .key-takeaways:hover { border-color:var(--phos); box-shadow:0 0 24px rgba(110,255,138,.12); transform:translateY(-2px); }
+
+
   :root { --ease-out: cubic-bezier(0.25,0.46,0.45,0.94); --ease-snap: cubic-bezier(0.19,1,0.22,1); --ease-spring: cubic-bezier(0.34,1.56,0.64,1); }
   @keyframes fade-up { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
   @keyframes slide-down { from { opacity:0; transform: translateY(-100%); } to { opacity:1; transform: none; } }
@@ -107,7 +133,7 @@
   @supports (animation-timeline: view()) {
     article h2, article h3, article p, article ul, article ol, article li,
     article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
-    .disclaimer, .related-grid a{
+    .key-takeaways, .key-takeaways li, .related-title, .related-note, .disclaimer, .related-grid a{
       animation: fade-in-up-view linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
@@ -125,11 +151,20 @@
   .btn { transition: all .2s var(--ease-out); }
   .btn:hover { box-shadow: 0 0 22px rgba(110,255,138,.35); transform: translateY(-2px); }
 
+  
+  /* Staggered reveal of related cards — same nth-child delay principle as .case-card */
+  .related-grid a:nth-child(1) { transition-delay: 0s; }
+  .related-grid a:nth-child(2) { transition-delay: .1s; }
+  .related-grid a:nth-child(3) { transition-delay: .2s; }
+  .related-grid a:nth-child(4) { transition-delay: .3s; }
+  .related-grid a:nth-child(5) { transition-delay: .4s; }
+  .related-grid a:nth-child(6) { transition-delay: .5s; }
+
   @media (prefers-reduced-motion: reduce) {
     nav, .crumb, article .meta, .subtitle, article h1 { animation: none !important; }
     article h2, article h3, article p, article ul, article ol, article li,
     article blockquote, article table, .cta-box, .cta-box h3, .cta-box p,
-    .disclaimer, .related-grid a { animation: none !important; }
+    .key-takeaways, .key-takeaways li, .related-title, .related-note, .disclaimer, .related-grid a { animation: none !important; }
     .related-grid a, .btn { transition: none !important; transform: none !important; }
     .related-grid a::before { display: none !important; }
   }
@@ -200,12 +235,13 @@
 <body>
 <nav><div class="nav-inner"><a href="/" class="logo">&gt;_ <span class="logo-text">FocusRunner</span></a><a href="/" class="back-link">← Back to Site</a></div></nav>
 <article><div class="wrap">
+<div class="crumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › How to Acquire a Med Spa</div>
 <h1>How to Acquire a Med Spa — Complete Guide (2026)</h1>
 <div class="meta">Published 2026-05-23 · Updated 2026-05-24 · FocusRunner AI</div>
 <p>Acquiring a med spa is one of the highest-ROI moves in elective healthcare right now. The medical aesthetics market is projected to reach $34 billion by 2028, and independent med spas are consolidating fast. Whether you're a physician looking to expand, an investor seeking cash-flowing healthcare assets, or a first-time buyer entering the space — this guide walks you through the complete acquisition process.</p>
-<div class="key-takeaways" style="border:1px solid var(--phos-dim);padding:20px;margin:32px 0;background:var(--bg-2);">
-<h3 style="color:var(--phos);font-size:14px;margin-bottom:8px;">⚡ Key Takeaways</h3>
-<ul style="margin:0;color:var(--ink);font-size:13px;">
+<div class="key-takeaways">
+<h3>⚡ Key Takeaways</h3>
+<ul>
   <li>Define your buy box first — $500K–$3M revenue range is the sweet spot for first-time med spa buyers.</li>
   <li>Med spas trade at 2.5–4.5x SDE. A documented AI patient acquisition system adds 0.5–1.0x to the multiple.</li>
   <li>Post-acquisition, install an AI acquisition system within 90 days — it's the single highest-ROI action you'll take.</li>
@@ -279,17 +315,15 @@
 
 <h2>The FocusRunner Approach</h2>
 <p>We help buyers at every stage: identifying acquisition targets, evaluating the patient acquisition engine during due diligence, and installing AI systems post-close that generate 15+ qualified leads in 30 days. The difference between a good acquisition and a great one often comes down to the marketing engine the practice has — or doesn't have — on day one.</p>
-<div style="border:1px solid var(--line);padding:20px;margin:32px 0;background:var(--bg-2);">
-<h3 style="color:var(--phos);font-size:16px;margin-bottom:12px;">Related Articles</h3>
-<ul style="list-style:none;margin:0;">
-<li style="margin-bottom:6px;">→ <a href="/blog/med-spa-acquisition-playbook.html" style="color:var(--phos);text-decoration:underline;"><strong>Med Spa Acquisition Playbook</strong> — the complete framework</a></li>
-<li style="margin-bottom:6px;">→ <a href="/blog/med-spa-valuation-methods.html" style="color:var(--phos);text-decoration:underline;">Med Spa Valuation Methods</a></li>
-<li style="margin-bottom:6px;">→ <a href="/blog/state-of-med-spa-acquisition-2026.html" style="color:var(--phos);text-decoration:underline;">State of Med Spa Acquisition 2026</a></li>
-</ul>
-<p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-dim);line-height:1.6;">Need a read on your own acquisition or funnel? <a href="/audit" style="color:var(--phos);text-decoration:underline;">Get a free patient acquisition audit</a>.</p>
+<h2 class="related-title">Related articles in this cluster</h2>
+<div class="related-grid">
+  <a href="/blog/med-spa-acquisition-playbook.html"><div class="rg-tag">Framework · 2026</div><div class="rg-title">Med Spa Acquisition Playbook</div><div class="rg-desc">The complete 8-step framework — buy box, sourcing, valuation, diligence, financing, first 90 days.</div></a>
+  <a href="/blog/med-spa-valuation-methods.html"><div class="rg-tag">Guide · Valuation</div><div class="rg-title">Med Spa Valuation Methods</div><div class="rg-desc">SDE multiples, EBITDA multiples, revenue multiples + the six premium factors.</div></a>
+  <a href="/blog/state-of-med-spa-acquisition-2026.html"><div class="rg-tag">Report · 2026</div><div class="rg-title">State of Med Spa Acquisition 2026</div><div class="rg-desc">200+ practice dataset: multiples by size, AI premium, geographic hotspots.</div></a>
 </div>
-<div style="border-left:2px solid var(--line-bright);padding:12px 16px;margin:24px 0;color:var(--ink-faint);font-size:12px;">
-<strong style="color:var(--ink-dim);">Sources & Further Reading:</strong><br>
+<p class="related-note">Need a read on your own acquisition or funnel? <a href="/audit">Get a free patient acquisition audit</a>.</p>
+<div class="disclaimer">
+<strong>Sources & Further Reading:</strong><br>
 → U.S. Small Business Administration — SBA 7(a) Loan Program Guidelines, 2025<br>
 → American Med Spa Association (AmSpa) — 2025 State of the Industry Report<br>
 → Healthcare Finance News — Private Equity in Medical Aesthetics: 2025 Deal Flow Analysis
